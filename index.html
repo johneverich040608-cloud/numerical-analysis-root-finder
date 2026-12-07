@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Numerical Analysis Root-Finding System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <h1 class="header__title">Numerical Analysis Root-Finding System</h1>
+        <p class="header__subtitle">Interactive Solver — Bisection &amp; Newton-Raphson Methods</p>
+      </div>
+      <span class="header__badge">Final Project</span>
+    </header>
+
+    <main class="main">
+      <section class="panel panel--input">
+        <form class="form" id="solverForm" novalidate>
+          <div class="form__grid">
+            <div class="form__field">
+              <label for="method" class="form__label">Numerical Method</label>
+              <select id="method" name="method" class="form__select">
+                <option value="bisection">Bisection Method</option>
+                <option value="falsepos">False Position (Regula Falsi)</option>
+                <option value="brent">Brent's Method (Hybrid)</option>
+                <option value="newton">Newton-Raphson Method</option>
+                <option value="secant">Secant Method</option>
+                <option value="fixedpoint">Fixed Point Iteration</option>
+              </select>
+            </div>
+
+            <div class="form__field">
+              <label for="fx" class="form__label">Function f(x)</label>
+              <input type="text" id="fx" name="fx" class="form__input" value="x^3 - x - 2" placeholder="e.g., x^3 - x - 2" required />
+              <div class="form__hint" id="fxHint" aria-live="polite"></div>
+            </div>
+
+            <!-- Quick Math Symbol Keypad -->
+            <div class="keypad" role="group" aria-label="Quick math symbols">
+              <button type="button" class="keypad-btn" data-insert="x^2" title="x squared">x²</button>
+              <button type="button" class="keypad-btn" data-insert="sqrt(" title="Square root">√( )</button>
+              <button type="button" class="keypad-btn" data-insert="pi" title="Pi (π)">π</button>
+              <button type="button" class="keypad-btn" data-insert="exp(" title="eˣ (exponential)">eˣ</button>
+              <button type="button" class="keypad-btn" data-insert="sin(" title="Sine">sin</button>
+              <button type="button" class="keypad-btn" data-insert="cos(" title="Cosine">cos</button>
+              <button type="button" class="keypad-btn" data-insert="ln(" title="Natural log">ln</button>
+              <button type="button" class="keypad-btn" data-insert="abs(" title="Absolute value">|x|</button>
+            </div>
+
+            <div class="form__field" id="fieldA">
+              <label for="valA" id="labelA" class="form__label">Lower Bound (a)</label>
+              <input type="number" id="valA" name="valA" class="form__input" step="any" value="1" required />
+            </div>
+
+            <div class="form__field" id="fieldB">
+              <label for="valB" id="labelB" class="form__label">Upper Bound (b)</label>
+              <input type="number" id="valB" name="valB" class="form__input" step="any" value="2" required />
+            </div>
+
+            <div class="form__field">
+              <label for="tol" class="form__label">Tolerance (ε)</label>
+              <input type="number" id="tol" name="tol" class="form__input" step="any" value="0.0001" min="1e-15" max="1" required />
+            </div>
+
+            <div class="form__field">
+              <label for="maxIter" class="form__label">Max Iterations</label>
+              <input type="number" id="maxIter" name="maxIter" class="form__input" min="1" max="500" value="50" required />
+            </div>
+          </div>
+
+          <div class="form__actions">
+            <button type="submit" class="btn btn--primary">Solve Root</button>
+            <button type="button" class="btn btn--secondary" id="clearBtn">Clear</button>
+            <button type="button" class="btn btn--secondary" id="plotBtn">Plot f(x)</button>
+            <button type="button" class="btn btn--secondary" id="compareBtn">Compare Methods</button>
+          </div>
+          <div class="form__actions form__actions--export">
+            <button type="button" class="btn btn--secondary btn--sm" id="exportCsvBtn" title="Download iteration table as CSV">Export CSV</button>
+          </div>
+        </form>
+
+        <details class="syntax-help">
+          <summary class="syntax-help__summary">Supported syntax</summary>
+          <div class="syntax-help__content">
+            <strong>Operators:</strong> <code>+ - * / ^</code> (or <code>**</code>) — implicit multiplication supported (<code>2x</code>, <code>x(x+1)</code>)<br>
+            <strong>Equations:</strong> Use <code>=</code> to solve <code>f(x) = g(x)</code> — internally converts to <code>f(x) - g(x) = 0</code><br>
+            <strong>Trigonometric:</strong> <code>sin cos tan asin acos atan atan2 sec csc cot</code><br>
+            <strong>Hyperbolic:</strong> <code>sinh cosh tanh asinh acosh atanh sech csch coth</code><br>
+            <strong>Exponential/Log:</strong> <code>exp expm1 log ln log1p log10 log2</code> (<code>ln</code> = natural log)<br>
+            <strong>Power/Root:</strong> <code>sqrt cbrt pow hypot</code><br>
+            <strong>Rounding:</strong> <code>floor ceil round trunc</code> | <strong>Sign:</strong> <code>abs sign</code><br>
+            <strong>Min/Max:</strong> <code>min max clamp</code> (multi-arg)<br>
+            <strong>Constants:</strong> <code>pi e ln2 ln10 sqrt2 sqrt1_2</code><br>
+            <strong>Conversion:</strong> <code>deg2rad rad2deg</code><br>
+            <strong>Special:</strong> <code>fact(n)</code> or <code>n!</code> (factorial/Gamma)<br>
+            <strong>Shorthand:</strong> <code>2x</code>, <code>sin(x)cos(x)</code>, <code>50%</code>, <code>n!</code>, <code>π</code>, <code>√</code>, <code>×</code>, <code>÷</code>, <code>x²</code>, <code>x³</code><br>
+            <em>Example: <code>sin(x) = x/2</code> or <code>ln(x) - exp(-x)</code></em>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel panel--output">
+        <div class="status" id="statusBox" role="status" aria-live="polite">
+          <span class="status__icon" aria-hidden="true"></span>
+          <span class="status__text">Ready. Configure parameters and click <strong>Solve Root</strong>.</span>
+        </div>
+
+        <div class="graph-controls" role="group" aria-label="Plot range">
+          <label for="plotMin" class="graph-controls__label">x ∈ [</label>
+          <input type="number" id="plotMin" class="graph-controls__input" step="any" value="-3" aria-label="Minimum x" />
+          <span class="graph-controls__sep" aria-hidden="true">,</span>
+          <input type="number" id="plotMax" class="graph-controls__input" step="any" value="3" aria-label="Maximum x" />
+          <span class="graph-controls__sep" aria-hidden="true">]</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="scanRootsBtn" title="Scan interval for sign changes">Scan Roots</button>
+          <label class="graph-controls__toggle" title="Zoom graph to found root">
+            <input type="checkbox" id="zoomToRoot" />
+            <span class="toggle-slider"></span>
+            <span class="toggle-label">Zoom to Root</span>
+          </label>
+        </div>
+        <canvas id="graphCanvas" class="graph-canvas" aria-label="Function plot with root marker"></canvas>
+
+        <div class="table-wrap">
+          <table class="iter-table" id="iterTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <p class="table-empty" id="tableEmpty" hidden>No computation yet. Click <strong>Solve Root</strong> to generate iteration table.</p>
+        </div>
+
+        <!-- Convergence Analysis Panel -->
+        <details class="analysis-panel" id="analysisPanel">
+          <summary class="analysis-panel__summary">Convergence Analysis</summary>
+          <div class="analysis-panel__content" id="analysisContent">
+            <p class="analysis-placeholder">Run a root-finding method to see convergence analysis.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__author">
+        <span class="footer__name">John Everich L. Linog</span>
+        <span class="footer__course">Final Project — Numerical Analysis</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
